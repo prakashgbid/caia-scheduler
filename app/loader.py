@@ -24,7 +24,7 @@ def _approx_interval_seconds(cron_expr: str) -> int:
     """Rough interval estimate from a 5-field cron string, used only to size
     the misfire grace window. Not a full cron-frequency solver -- good enough
     to distinguish '*/15 minute' jobs from 'daily' / 'weekly' jobs."""
-    minute, hour, dom, month, dow = cron_expr.split()
+    minute, hour, dom, _month, dow = cron_expr.split()
     if minute.startswith("*/"):
         return int(minute[2:]) * 60
     if hour.startswith("*/"):

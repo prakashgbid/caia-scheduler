@@ -4,7 +4,7 @@ Separate from the APScheduler SQLAlchemyJobStore's own tables (which live
 in the same schema and hold the "what to run when" definitions). These
 tables hold "what happened when it ran" and the reliability bookkeeping.
 """
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import Boolean, Column, DateTime, Integer, MetaData, String, Table, Text
 
@@ -17,7 +17,8 @@ job_executions = Table(
     Column("job_name", String(128), nullable=False),
     Column("started_at", DateTime(timezone=True), nullable=False),
     Column("finished_at", DateTime(timezone=True), nullable=True),
-    Column("result", String(32), nullable=False),  # ok | error | timeout | skipped_missed | skipped_killswitch | circuit_open
+    # ok | error | timeout | skipped_missed | skipped_killswitch | circuit_open
+    Column("result", String(32), nullable=False),
     Column("attempt", Integer, nullable=False, default=1),
     Column("detail", Text, nullable=True),
 )
@@ -35,4 +36,4 @@ job_state = Table(
 
 
 def now_utc() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)

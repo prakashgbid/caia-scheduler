@@ -7,7 +7,8 @@ never calls a handler directly, it calls run_job() below.
 import importlib
 import logging
 import time
-from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeoutError
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeoutError
 
 from sqlalchemy import insert, update
 
@@ -110,7 +111,7 @@ def run_job(job_spec: dict) -> dict:
             last_exc = f"timeout after {timeout_s}s"
             _write_execution(name, attempt_started, now_utc(), "timeout", attempt, last_exc)
             _publish_and_meter(name, "timeout", duration, last_exc)
-        except Exception as exc:  # noqa: BLE001 - a handler failure must never crash the scheduler
+        except Exception as exc:
             duration = time.monotonic() - t0
             last_exc = f"{type(exc).__name__}: {exc}"
             logger.exception("job %s attempt %s failed", name, attempt)

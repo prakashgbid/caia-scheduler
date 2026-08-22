@@ -1,17 +1,13 @@
 """10 pytest tests for caia-scheduler (STOL-1141): schedule parsing, missed
 policy, retry, circuit-breaker, handler invocation, kill-switch."""
-import importlib
 import os
 import sys
-import types
-
-import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from app.loader import _approx_interval_seconds, load_job_specs  # noqa: E402
-from apscheduler.triggers.cron import CronTrigger  # noqa: E402
+from apscheduler.triggers.cron import CronTrigger
 
+from app.loader import _approx_interval_seconds, load_job_specs
 
 SCHEDULER_YAML = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scheduler.yaml")
 

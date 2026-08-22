@@ -7,7 +7,6 @@ only run *inside* a handler for a genuinely intelligent decision -- never
 here in the scheduling/orchestration layer ([[code-first-ai-only-for-decisions]]).
 """
 import logging
-import os
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -18,7 +17,7 @@ from fastapi import FastAPI, HTTPException, Response
 from fastapi.responses import HTMLResponse
 
 from app import circuit_breaker, config, metrics
-from app.db import ensure_schema, engine
+from app.db import engine, ensure_schema
 from app.executor import run_job
 from app.loader import load_job_specs, register_jobs
 

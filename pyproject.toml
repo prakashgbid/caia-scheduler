@@ -62,3 +62,11 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 120
 target-version = "py311"
+
+[tool.ruff.lint]
+# Standard pycodestyle+pyflakes only during alpha; bugbear/pylint-style
+# extras (BLE001 blind-except, PLW1510 subprocess check=, SIM117 nested-with)
+# flag intentional resilience patterns in scheduler handlers (catch-all
+# except around a job so one handler failure never crashes the loop) --
+# revisit once the alpha API stabilizes.
+select = ["E", "F", "W"]

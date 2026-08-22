@@ -1,7 +1,7 @@
 """Every 30 min: alert if the matrix-view snapshot is >5 min stale.
 Pure freshness check -- compares the snapshot's own timestamp to now."""
 import time
-from datetime import datetime, timezone
+from datetime import datetime
 
 import httpx
 
@@ -17,7 +17,7 @@ def _parse_ts(value) -> float | None:
     if isinstance(value, (int, float)):
         return float(value)
     try:
-        return datetime.fromisoformat(str(value).replace("Z", "+00:00")).timestamp()
+        return datetime.fromisoformat(str(value)).timestamp()
     except ValueError:
         return None
 

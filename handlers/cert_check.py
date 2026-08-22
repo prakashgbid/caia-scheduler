@@ -3,7 +3,7 @@ every domain in CERT_HOSTS. Alerts to Discord if any cert expires within
 CERT_WARN_DAYS."""
 import socket
 import ssl
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app import config
 from handlers._alert import discord_alert
@@ -14,8 +14,8 @@ def _expiry_days(host: str, port: int = 443, timeout: float = 10.0) -> float:
     with socket.create_connection((host, port), timeout=timeout) as sock:
         with ctx.wrap_socket(sock, server_hostname=host) as ssock:
             cert = ssock.getpeercert()
-    not_after = datetime.strptime(cert["notAfter"], "%b %d %H:%M:%S %Y %Z").replace(tzinfo=timezone.utc)
-    return (not_after - datetime.now(timezone.utc)).total_seconds() / 86400.0
+    not_after = datetime.strptime(cert["notAfter"], "%b %d %H:%M:%S %Y %Z").replace(tzinfo=UTC)
+    return (not_after - datetime.now(UTC)).total_seconds() / 86400.0
 
 
 def run() -> str:

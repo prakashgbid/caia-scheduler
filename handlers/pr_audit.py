@@ -21,7 +21,7 @@ def _fresh_github_token() -> str:
     token = None
     for line in proc.stdout.splitlines():
         line = line.strip()
-        if line.startswith("export GH_TOKEN=") or line.startswith("export GITHUB_TOKEN="):
+        if line.startswith(("export GH_TOKEN=", "export GITHUB_TOKEN=")):
             token = line.split("=", 1)[1].strip('"')
             break
     if not token:
@@ -53,7 +53,7 @@ def run() -> str:
         commit_date = commit.json()["commit"]["committer"]["date"]
         import datetime as _dt
 
-        age_days = (now - _dt.datetime.fromisoformat(commit_date.replace("Z", "+00:00")).timestamp()) / 86400
+        age_days = (now - _dt.datetime.fromisoformat(commit_date).timestamp()) / 86400
         if age_days > STALE_DAYS:
             stale.append(f"{name} ({age_days:.0f}d)")
 

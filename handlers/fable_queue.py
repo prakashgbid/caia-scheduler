@@ -10,7 +10,7 @@ picks a brief up ([[code-first-ai-only-for-decisions]]). Dedup is per
 double-queue a week's anchor.
 """
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from sqlalchemy import text
@@ -75,7 +75,7 @@ def _iso_week(dt: datetime) -> str:
 
 def enqueue(anchor: str) -> str:
     meta = ANCHORS[anchor]
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     week = _iso_week(now)
     scaffold_path = SCAFFOLD_DIR / meta["scaffold"]
     try:
@@ -118,7 +118,7 @@ def enqueue(anchor: str) -> str:
 def check_stale_and_escalate() -> str:
     """[[fable-credit-utilization]] escalation: if the two previous ISO weeks
     both ended with zero briefs picked/done, raise a P1 -- quota is rotting."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     prev_weeks = [_iso_week(now - timedelta(weeks=i)) for i in (1, 2)]
     with engine.begin() as conn:
         _ensure_table(conn)
@@ -157,7 +157,7 @@ def queue_summary() -> dict:
     """Deterministic weekly utilization view. Consumed by caia-hourly-reporter's
     Friday section and by the operator directly. Utilization is measured by
     anchors actually picked up -- intentionally NOT a rigid token quota."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     week = _iso_week(now)
     with engine.begin() as conn:
         _ensure_table(conn)
