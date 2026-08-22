@@ -1,0 +1,115 @@
+# caia-scheduler job registry (STOL-1141, parent STOL-1034 / SF-91 family)
+# Pure-code cron config. LLM invocation, if any, happens only *inside* a
+# handler when a genuinely intelligent decision is needed -- never here.
+jobs:
+  - name: hourly-jira-report
+    description: "Hourly Jira backlog + token-spend Discord report (STOL-1117 service, cron ownership moved here)"
+    cron: "0 * * * *"
+    handler_module: handlers.jira_report
+    timeout_seconds: 300
+    max_retries: 2
+    critical: false
+
+  - name: machine-scanner
+    description: "Host/container health scan (STOL-1116 service). Was pinged by a broken host-crontab path; scheduler now owns the trigger."
+    cron: "0 */6 * * *"
+    handler_module: handlers.machine_scanner
+    timeout_seconds: 600
+    max_retries: 2
+    critical: false
+
+  - name: cost-report-discord
+    description: "token-tracker + LiteLLM spend snapshot to Discord"
+    cron: "*/15 * * * *"
+    handler_module: handlers.cost_report_discord
+    timeout_seconds: 60
+    max_retries: 2
+    critical: false
+
+  - name: matrix-view-freshness
+    description: "Alert if matrix-view snapshot is >5 min stale"
+    cron: "*/30 * * * *"
+    handler_module: handlers.matrix_freshness
+    timeout_seconds: 30
+    max_retries: 1
+    critical: false
+
+  - name: docker-image-prune
+    description: "Safe docker image/container prune (preserve=true respected)"
+    cron: "0 */6 * * *"
+    handler_module: handlers.docker_prune
+    timeout_seconds: 900
+    max_retries: 1
+    critical: false
+
+  - name: db-backup
+    description: "Postgres/Redis/ClickHouse backup + prune >7d"
+    cron: "0 2 * * *"
+    handler_module: handlers.db_backup
+    timeout_seconds: 1800
+    max_retries: 2
+    critical: true
+
+  - name: loki-retention-prune
+    description: "Enforce 14d Loki log retention"
+    cron: "0 3 * * *"
+    handler_module: handlers.loki_retention
+    timeout_seconds: 300
+    max_retries: 2
+    critical: false
+
+  - name: certificate-expiry-check
+    description: "Let's Encrypt / CF Access cert expiry check"
+    cron: "0 6 * * *"
+    handler_module: handlers.cert_check
+    timeout_seconds: 120
+    max_retries: 2
+    critical: true
+
+  - name: vault-health-check
+    description: "Vault unsealed-status + AppRole health"
+    cron: "0 7 * * *"
+    handler_module: handlers.vault_health
+    timeout_seconds: 60
+    max_retries: 2
+    critical: true
+
+  - name: weekly-full-backup
+    description: "Full system backup to /mnt/coldstorage"
+    cron: "0 4 * * sun"
+    handler_module: handlers.full_backup
+    timeout_seconds: 7200
+    max_retries: 1
+    critical: true
+
+  - name: weekly-pr-audit
+    description: "Orphaned-branch / stale-PR audit (trunk-based-single-branch)"
+    cron: "0 5 * * sun"
+    handler_module: handlers.pr_audit
+    timeout_seconds: 600
+    max_retries: 2
+    critical: false
+
+  - name: weekly_fable_architecture_review
+    description: "Queue Monday Fable architecture-review brief into scheduler.fable_task_queue ([[fable-credit-utilization]])"
+    cron: "0 8 * * mon"
+    handler_module: handlers.fable_arch_review
+    timeout_seconds: 60
+    max_retries: 2
+    critical: false
+
+  - name: weekly_fable_midweek_replan
+    description: "Queue Wednesday Fable mid-week re-plan brief ([[fable-credit-utilization]])"
+    cron: "0 14 * * wed"
+    handler_module: handlers.fable_midweek_replan
+    timeout_seconds: 60
+    max_retries: 2
+    critical: false
+
+  - name: weekly_fable_retrospective
+    description: "Queue Friday Fable retrospective brief + 2-week unused-quota escalation ([[fable-credit-utilization]])"
+    cron: "0 16 * * fri"
+    handler_module: handlers.fable_retro
+    timeout_seconds: 60
+    max_retries: 2
+    critical: false

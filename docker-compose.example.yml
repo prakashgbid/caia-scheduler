@@ -1,0 +1,43 @@
+# Example docker-compose for running caia-scheduler standalone.
+# Adjust network names / hostnames to match your Postgres, Kafka, and
+# downstream service deployment. Secrets are loaded via env_file — never
+# hardcode them here (all-credentials-in-vault).
+services:
+  caia-scheduler:
+    build: .
+    image: ghcr.io/prakashgbid/caia-scheduler:latest
+    container_name: caia-scheduler
+    restart: unless-stopped
+    ports:
+      - "9150:9150"
+    env_file:
+      - ./caia-scheduler.env   # DISCORD_WEBHOOK_URL, ATLASSIAN_*, SCHEDULER_PG_PASSWORD, etc.
+    environment:
+      - SCHEDULER_PG_USER=caia_scheduler
+      - SCHEDULER_PG_HOST=postgres
+      - SCHEDULER_PG_PORT=5432
+      - SCHEDULER_PG_DB=caia_scheduler
+      - KAFKA_BOOTSTRAP=kafka:9092
+      - HEALTHZ_MAX_TICK_AGE_SECONDS=120
+    depends_on:
+      - postgres
+    networks: [caia-network]
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: caia-scheduler-postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=caia_scheduler
+      - POSTGRES_PASSWORD=changeme
+      - POSTGRES_DB=caia_scheduler
+    volumes:
+      - caia-scheduler-pgdata:/var/lib/postgresql/data
+    networks: [caia-network]
+
+volumes:
+  caia-scheduler-pgdata:
+
+networks:
+  caia-network:
+    driver: bridge

@@ -1,0 +1,22 @@
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+apscheduler==3.10.4
+sqlalchemy==2.0.35
+psycopg2-binary==2.9.9
+pyyaml==6.0.2
+prometheus-client==0.20.0
+confluent-kafka==2.5.3
+httpx==0.27.2
+pytest==8.3.3
+pytest-mock==3.14.0
+
+# CAIA OSS packages (stolution-reuse-doctrine: single-source, no copy-paste).
+# Actively wired in this service:
+caia-discord-alert @ git+https://github.com/prakashgbid/caia-discord-alert@v0.1.0
+# Available for future direct use by handlers (see README "Cross-repo CAIA
+# dependencies" for current wiring status of each):
+caia-vault-client @ git+https://github.com/prakashgbid/caia-vault-client@v0.1.0
+caia-safety @ git+https://github.com/prakashgbid/caia-safety@v0.3.0
+caia-metrics @ git+https://github.com/prakashgbid/caia-metrics@v0.1.0
+caia-health @ git+https://github.com/prakashgbid/caia-health@v0.1.0
+caia-jira-client @ git+https://github.com/prakashgbid/caia-jira-client@v0.1.0
